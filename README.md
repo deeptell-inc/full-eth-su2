@@ -64,11 +64,12 @@ the measured run times are listed in [DATA.md](DATA.md).
 | `mixed.py` | recoupling weights for mixed-component strings; direct calculation in the full space |
 | `kin.py` | equal-time group theory for on-site spin sigma |
 | `spin1.py`, `check_spin1.py` | spin-1 chain and its integrable control; validation at L = 6 |
+| `detrend_order.py` | sensitivity of the detrended covariance to the order of the polynomial removed |
 | `moments.py` | spectral weights and mean energy change of the transitions between spin sectors |
 | `paper/make_figures.py` | figures and `numbers.json` |
 | `paper/check_numbers.py` | printed numbers against `numbers.json` |
 | `compare.py` | entry-by-entry comparison of two result files |
-| `data/` | result files (53 files, 4 MB) |
+| `data/` | result files (54 files, 4 MB) |
 
 ## Notes
 

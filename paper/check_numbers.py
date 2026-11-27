@@ -125,6 +125,13 @@ for L, r, bt in (("7", 2.1e-3, 3.5e-2), ("8", 1.3e-2, 2.4e-2), ("9", 1.3e-2, 1.8
 add("IV.G spin-1 crossing L=7", 6.7e-2, E["unresolved_sz"]["7"]["cross"]); add("IV.G spin-1 crossing L=10", 5.3e-3, E["unresolved_sz"]["10"]["cross"])
 add("IV.G spin-1 between s|m L=10", 7.6e-4, E["unresolved_sz"]["10"]["between_s_given_m"]); add("IV.G spin-1 predicted between L=10", 1.3e-2, E["between_theory"]["10"]["between"]); add("IV.G spin-1 predicted s|m L=10", 8.0e-4, E["between_theory"]["10"]["between_s_given_m"])
 add("IV.G spin-1 between excess L=7", 0.27, E["unresolved_sz"]["7"]["between"] / E["between_theory"]["7"]["between"] - 1); add("IV.G spin-1 between excess L=10", 0.06, E["unresolved_sz"]["10"]["between"] / E["between_theory"]["10"]["between"] - 1, 0.08)
+K = N["checks"]
+add("IV.A raw covariance t=0 L=12", 1.6e-2, K["V_t0_s3"]["12"]["raw"]); add("IV.A raw covariance t=0 L=18", 8.0e-4, K["V_t0_s3"]["18"]["raw"]); add("IV.A detrended covariance t=0 L=12", 1.3e-2, K["V_t0_s3"]["12"]["detrended"]); add("IV.A detrended covariance t=0 L=18", 7.7e-4, K["V_t0_s3"]["18"]["detrended"])
+assert all(v < 1e-13 for v in K["mu_identity_dev"].values()), K["mu_identity_dev"]          # Eq. (mu) is an identity for bilinear Hamiltonians
+add("IV.G control mean energy change min", 0.140, K["mu_control_spin1"]["min"]); add("IV.G control mean energy change max", 0.159, K["mu_control_spin1"]["max"]); assert K["mu_control_spin1"]["L"] == 11
+D = K["detrend_order"]; add("IV.A exponent, linear detrending", 0.59, D["exponent"]["1"], 0.01); add("IV.A exponent, quintic detrending", 0.80, D["exponent"]["5"], 0.01)
+assert abs(D["exponent"]["3"] - T["zzzz_s2"]["exp_cov"]) < 1e-9 and [D[L]["D0"] for L in ("12", "14", "16", "18")] == T["zzzz_s2"]["D0"]
+for v in K["pairings_L2000"].values(): assert abs(v["first_times_L2_over_C"] + 4 / 3) < 2e-3 and abs(v["nested_times_L"] + 2) < 0.011, v   # Appendix B
 bad = [(w, p, c) for w, p, c, tol in C if abs(p - c) > tol * max(abs(p), 1e-12)]
 for w, p, c in bad: print("MISMATCH", w, "printed", p, "computed", c)
 print(f"{len(C)} printed numbers compared with the result files, {len(bad)} mismatches; range assertions passed")

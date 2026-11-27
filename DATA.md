@@ -24,6 +24,7 @@ Run times were measured on a 64 GB Apple-silicon machine shared with other jobs 
 | `k4all_L{8,9,10,11}_spin1.npz` | `python ../spin1.py L` | L=10: 2 min; L=11: 56 min |
 | `k4big_L{8,9,10,11}_m1_spin1.npz` | `python ../spin1.py L m1` | L=10: 1 min; L=11: 1.6 h |
 | `k4big_L{8,9,10,11}_m1_spin1tb.npz` | `SPIN1=tb python ../spin1.py L m1` | L=10: 1 min; L=11: 1.6 h |
+| `detrend_order.json` | `python ../detrend_order.py 12 14 16 18` (needs the `k4big` chain files and, for L = 18, `blocks_L18_m1.npz` in the working directory) | 2.5 h |
 
 Memory: the L = 18 runs diagonalize a dense matrix of dimension 43758 and need roughly 30-40 GB (estimated, not
 measured); the spin-1 runs at L = 11 use a matrix of dimension 24068 in the S^z = 1 sector. At L = 18,

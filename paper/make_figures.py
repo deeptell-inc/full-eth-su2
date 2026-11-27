@@ -438,6 +438,24 @@ sx["between_theory"] = {L: between_theory(int(L)) for L in sx["unresolved_sz"]}
 Lm = max(S1); d = S1[Lm]; paths = [tuple(int(v) for v in pp) for pp in d["s3_paths"]]; cc = (d["s3_T"] - d["s3_K4"])[:, 0]
 sx["xzxz_fixed_m_s3"] = {"L": Lm, "values": [float((np.array([sum(c * weight_m(3, pp, q, m0) for c, q in mixed.STRINGS["xzxz"]) for pp in paths]) @ cc).real / N1) for m0 in range(0, 4)]}
 NUM["spin1_extra"] = sx
+# ---------------- checks behind statements of the framework ----------------
+ck = {}
+# covariance at t=0 with and without removal of the smooth energy dependence (s0 = 3, maximum over the four strings)
+ck["V_t0_s3"] = {str(L): {k: float(max(abs((path_weights(3, d["s3_paths"], n) @ (d[f"s3_{a}1{r}"] + d[f"s3_{a}2{r}"]))[0]) for n in NAMES) / N16)
+                          for k, a, r in (("raw", "cov", ""), ("detrended", "cov", "r"))} for L, d in sorted(BIG.items())}
+# mean energy change per unit of the Casimir difference against J_j / [2 (L - 1)]: an identity for bilinear Hamiltonians
+os.environ["MODEL"] = "xladder"; import importlib; importlib.reload(models_mod := __import__("models"))
+mud = lambda data, Jsite: float(max(np.abs(v[np.isfinite(v)] - Jsite(L) / (2 * (L - 1))).max() for L, d in data.items() for k in d.files if k.endswith("_mu") for v in [d[k]]))
+ck["mu_identity_dev"] = {"xladder": mud(LB, models_mod.Jsite), "spin1": mud(SB, spin1.Jsite), "chain": mud({12: BIG[12]}, lambda L: 3.2)}
+tb = ST[max(ST)]; v = np.concatenate([tb[k][np.isfinite(tb[k])] for k in tb.files if k.endswith("_mu")])
+ck["mu_control_spin1"] = {"L": max(ST), "min": float(v.min()), "max": float(v.max())}
+# the two pairings of P_xzxz at large L (Appendix B): -4/3 s0(s0+1)/L^2 and -2/L in units of 1/16
+with np.errstate(all="ignore"):
+    ck["pairings_L2000"] = {str(s0): (lambda t: {"first_times_L2_over_C": float(t[1] / N16 * 2000 ** 2 / (s0 * (s0 + 1))), "nested_times_L": float(t[2] / N16 * 2000)})(theory(2000, s0, "xzxz")) for s0 in (1, 3)}
+f = os.path.join(DATA, "detrend_order.json")
+if os.path.exists(f):
+    ck["detrend_order"] = json.load(open(f))
+NUM["checks"] = ck
 NUM["text"] = TX
 json.dump(NUM, open("figures/numbers.json", "w"), indent=1)
 print("figures written:", sorted(os.listdir("figures")))
