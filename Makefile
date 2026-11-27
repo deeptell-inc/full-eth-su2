@@ -32,6 +32,7 @@ regen-small:
 	cd $(TMP) && $(PYTHON) ../moments.py 10 1 && $(CMP) ../data/moments_L10_m1.json moments_L10_m1.json $(RTOL)
 	cd $(TMP) && $(PYTHON) ../eth_su2_k4.py 12 1 8 33 && $(CMP) ../data/k4_L12_m1_J2_0.6_0.9.npz k4_L12_m1_J2_0.6_0.9.npz $(RTOL)
 	cd $(TMP) && $(PYTHON) ../eth_su2_k4_big.py 12 1 && $(CMP) ../data/k4big_L12_m1_J2_0.6_0.9.npz k4big_L12_m1_J2_0.6_0.9.npz $(RTOL)
+	cd $(TMP) && $(PYTHON) ../eth_su2_k4_big.py 14 1 && $(CMP) ../data/k4big_L14_m1_J2_0.6_0.9.npz k4big_L14_m1_J2_0.6_0.9.npz $(RTOL)
 	cd $(TMP) && J2=0,0 $(PYTHON) ../eth_su2_k4_big.py 12 1 && $(CMP) ../data/k4big_L12_m1_J2_0.0_0.0.npz k4big_L12_m1_J2_0.0_0.0.npz $(RTOL)
 	cd $(TMP) && $(PYTHON) ../eth_su2_pilot.py 12 0.0 0.0 && $(CMP) ../data/pilot_L12_J2_0.0_0.0.json pilot_L12_J2_0.0_0.0.json $(RTOL)
 	cd $(TMP) && SPIN1=tb $(PYTHON) ../spin1.py 9 m1 && $(CMP) ../data/k4big_L9_m1_spin1tb.npz k4big_L9_m1_spin1tb.npz $(RTOL)

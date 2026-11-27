@@ -24,7 +24,7 @@ Couplings are defined in `models.py` and `spin1.py`.
 
 ## Requirements
 
-Python 3.10 or later with numpy, scipy, matplotlib and sympy (`pip install -r requirements.txt`).
+Python with numpy, scipy, matplotlib and sympy (`pip install -r requirements.txt`; the lower bounds there are untested).
 Tested with Python 3.13.9, numpy 2.2.6, scipy 1.17.1, matplotlib 3.10.6, sympy 1.14.0 on macOS (Apple silicon).
 On macOS the Accelerate BLAS can raise spurious floating-point warnings in matrix products; results are unaffected.
 
@@ -73,7 +73,7 @@ the measured run times are listed in [DATA.md](DATA.md).
 ## Notes
 
 - Result files hold sums over eigenstates, not eigenvectors, so they do not depend on eigenvector signs;
-  recomputed files agree with the shipped ones to about 1e-8 or better.
+  the files recomputed by `make regen-small` agree with the shipped ones to 1e-8.
 - Some shipped files do not contain the diagnostic entries `s*_gap` and `s*_mu` that the current code writes;
   `compare.py` compares the entries present in the shipped file.
 - In the integrable controls, degeneracies inside a spin sector can make sums over distinct multiplets depend on
