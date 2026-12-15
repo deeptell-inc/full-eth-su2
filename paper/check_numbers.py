@@ -14,7 +14,7 @@ add("IV.A X s0=3 first", 1.6e-2, f1a["chaotic", 3]["X"][0]); add("IV.A X s0=3 la
 add("IV.A V s0=1 first", 1.1e-2, f1a["chaotic", 1]["V"][0]); add("IV.A X s0=1 first", 1.4e-2, f1a["chaotic", 1]["X"][0])
 add("IV.A V s0=1 last", 2.4e-3, f1a["chaotic", 1]["V"][-1]); add("IV.A X s0=1 last", 1.7e-3, f1a["chaotic", 1]["X"][-1])
 add("IV.A zzzz exponent cov", 0.76, T["zzzz_s2"]["exp_cov"], 0.01); add("IV.A zzzz exponent cross", 0.88, T["zzzz_s2"]["exp_cross"], 0.01)
-add("IV.A control V first", 1.9e-2, f1a["integrable", 3]["V"][0], 0.04); add("IV.A control V last", 1.6e-2, f1a["integrable", 3]["V"][-1])
+add("IV.A control V first", 1.8e-2, f1a["integrable", 3]["V"][0]); add("IV.A control V last", 1.6e-2, f1a["integrable", 3]["V"][-1])
 add("IV.A control X first", 2.7e-2, f1a["integrable", 3]["X"][0]); add("IV.A control X last", 8.8e-3, f1a["integrable", 3]["X"][-1])
 add("IV.A raw cov L=12", 6.9e-2, T["zzzz_s2_covraw"]["12"]); add("IV.A raw cov L=16", 4.9e-2, T["zzzz_s2_covraw"]["16"])
 for name, ed, th in (("zzzz", -0.7233, -0.7250), ("xzxz", -0.6073, -0.6097), ("xxzz", -0.0535, -0.0529), ("xzzx", -0.0625, -0.0625)):
@@ -34,6 +34,9 @@ for tt, h, hp in (("0.5", 0.034, 0.001), ("1", 0.079, 0.019), ("1.5", 0.049, 0.0
     add(f"IV.C Im s0=1 H t={tt}", h, T["imag_s1_L16"][tt]["H"]); add(f"IV.C Im s0=1 H' t={tt}", hp, T["imag_s1_L16"][tt]["Hp"], 0.35 if hp < 0.005 else 0.03)
 assert T["imag_s1_L16"]["2"]["Hp"] > T["imag_s1_L16"]["2"]["H"], "t=2: rotor-free value should be the larger one"
 add("IV.C spread t=1 L=12", 0.100, N["fig3c"]["1.0"]["spread"][0]); add("IV.C spread t=1 L=18", 0.071, N["fig3c"]["1.0"]["spread"][-1])
+_cut = N["fig3c_cut"]; assert min(_cut["coverage"].values()) > 0.98, _cut["coverage"]   # "more than 98%" at each size
+_sh = max(abs(x - y) for c_ in ("0.95", "0.96", "0.97") for x, y in zip(_cut["alpha"][c_], _cut["alpha"]["0.98"])); assert _sh <= 0.13, _sh; add("IV.C exponent shift down to 95%", 0.13, _sh, 0.05)
+assert set(int(k[1:-3]) for k in __import__("numpy").load(("../data/" if __import__("os").path.isdir("../data") else "../") + "k4_L16_m1_J2_0.6_0.9.npz").files if k.endswith("_K4")) == {1, 2, 3, 4, 5}   # Fig. 3(a) caption: sectors s0 <= 5
 add("IV.C exponent t=1.5", 0.49, N["fig3c"]["1.5"]["alpha"], 0.02); add("IV.C exponent t=2", 1.92, N["fig3c"]["2.0"]["alpha"], 0.01)
 canc = T["xzxz_cancellation_t0.5_s3"].values(); assert 0.025 <= min(canc) and max(canc) <= 0.065, canc
 assert all(abs(v) < 1e-9 for v in T["Pxzxz_s1_theory"].values()), T["Pxzxz_s1_theory"]
@@ -42,7 +45,32 @@ for L, a_, b_ in (("14", -1.24, 1.33), ("16", -1.28, 1.34), ("18", -1.31, 1.34))
     add(f"IV.D a/L t=0.5 L={L}", a_, T["xzxz_regression"]["0.5"][L]["a_over_L"], 0.01); add(f"IV.D b t=0.5 L={L}", b_, T["xzxz_regression"]["0.5"][L]["b"], 0.01)
 assert max(T["xzxz_regression"]["0.5"][L]["rms_over_range"] for L in ("14", "16", "18")) <= 0.0055
 assert all(T["xzxz_regression"]["1.0"][L]["rms_over_range"] <= 0.03 for L in ("14", "16", "18"))
-add("IV.D a t=1", -0.3, T["xzxz_regression"]["1.0"]["16"]["a_over_L"], 0.1); add("IV.D b t=1", 1.8, T["xzxz_regression"]["1.0"]["16"]["b"], 0.02)
+add("IV.D b t=0 fit", 0.26, N["fig4"]["0.0"]["b"], 0.02)
+import numpy as _np
+_x = _np.array([s * (s + 1) for s in N["fig4"]["0.0"]["s0"]], float)
+add("IV.D b t=0 closed form", 0.25, _np.polyfit(_x, 32 / 15 * _x * (_x - 2) / 16**2, 1)[0], 0.02); add("IV.D a t=1", -0.3, T["xzxz_regression"]["1.0"]["16"]["a_over_L"], 0.1); add("IV.D b t=1", 1.8, T["xzxz_regression"]["1.0"]["16"]["b"], 0.02)
+_u = lambda k, L: N[k]["unresolved_sz"][str(L)]["between"]
+rnd = lambda where, printed, computed, nd=0: add(where, printed, round(computed, nd), 1e-9)   # printed value must equal the rounded computed one
+rnd("IV.E variance ladder/chain L=10 (%)", 4, 100 * (_u("ladder_extra", 10) / _u("text", 10) - 1))
+assert all(abs(_u("ladder_extra", L) / _u("text", L) - 1) < 0.01 for L in (12, 14, 16))
+for _L, _e in ((10, 18), (16, 5)): rnd(f"IV.E variance excess L={_L} (%)", _e, 100 * (_u("text", _L) * _L * (_L - 1) / 2 - 1))
+_c = N["spin1_extra"]["chaotic_m1"]["3"]
+for _k, _i, _v in (("V", 0, 1.14e-2), ("X", 0, 1.49e-2), ("V", -1, 1.08e-3), ("X", -1, 1.23e-3)): add(f"App. F {_k} s0=3 endpoint", _v, _c[_k][_i], 0.005)
+# worded ratios: each must hold both for the result files and for the endpoints as printed in the text and tables
+_r = lambda k, q, i=-1: f1a[k][q][0] / f1a[k][q][i]
+_ct = N["spin1_extra"]["control"]["3"]
+for _what, _ok in (("IV.A s0=1 more than 4 and 8", lambda v, x: v > 4 and x > 8), ("Conclusion more than 7 and 9", lambda v, x: v > 7 and x > 9),
+                   ("Conclusion about 20 and 30", lambda v, x: abs(v / 20 - 1) < 0.05 and abs(x / 30 - 1) < 0.05), ("Conclusion control 1.1 and 3", lambda v, x: round(v, 1) == 1.1 and round(x) == 3),
+                   ("App. F control <2 and about 2.5", lambda v, x: v < 2 and abs(x / 2.5 - 1) < 0.05), ("App. F more than ten", lambda v, x: v > 10 and x > 10)):
+    _data, _cells = {"IV.A s0=1 more than 4 and 8": ((_r(("chaotic", 1), "V"), _r(("chaotic", 1), "X")), (11 / 2.4, 14 / 1.7)),
+                     "Conclusion more than 7 and 9": ((_r(("chaotic", 3), "V", 2), _r(("chaotic", 3), "X", 2)), (15 / 2.0, 16 / 1.7)),
+                     "Conclusion about 20 and 30": ((_r(("chaotic", 3), "V"), _r(("chaotic", 3), "X")), (15 / 0.77, 16 / 0.52)),
+                     "Conclusion control 1.1 and 3": ((_r(("integrable", 3), "V"), _r(("integrable", 3), "X")), (18 / 16, 27 / 8.8)),
+                     "App. F control <2 and about 2.5": ((_ct["V"][0] / _ct["V"][-1], _ct["X"][0] / _ct["X"][-1]), (1.7e-2 / 9.7e-3, 2.9e-2 / 1.2e-2)),
+                     "App. F more than ten": ((_c["V"][0] / _c["V"][-1], _c["X"][0] / _c["X"][-1]), (1.14 / 0.108, 1.49 / 0.123))}[_what]
+    assert _ok(*_data) and _ok(*_cells), (_what, _data, _cells)
+for _t, _h, _hp, _nd in (("0.5", 0.028, 0.0025, 4), ("1.0", 0.071, 0.021, 3), ("1.5", 0.046, 0.040, 3), ("2.0", 0.017, 0.032, 3)):
+    rnd(f"IV.C spread L=18 t={_t}", _h, N["fig3c"][_t]["spread"][-1], 3); rnd(f"IV.C spread L=18 t={_t}, rotor removed", _hp, N["fig3c_rotor_removed"][_t][-1], _nd)
 fm = T["xzxz_fixed_m_L18_s3"]; assert -0.1005 <= min(fm) and max(fm) <= -0.0945, fm
 for L, r, bt in (("10", -9.2e-3, 2.6e-2), ("12", 3.7e-3, 1.7e-2), ("14", 7.9e-3, 1.2e-2), ("16", 7.5e-3, 0.87e-2)):
     add(f"IV.E r-1 L={L}", r, T["unresolved_sz"][L]["r_minus_1"]); add(f"IV.E between L={L}", bt, T["unresolved_sz"][L]["between"], 0.04)
@@ -111,7 +139,6 @@ assert abs(S["reg_theory_t0"]["400"]["b"]) < 1e-3 < abs(S["reg_theory_t0"]["40"]
 E = N["spin1_extra"]; ct, ch = E["control"]["3"], E["chaotic_m1"]["3"]; iL = ct["L"].index(11)
 assert ct["L"][0] == 8 and ch["L"] == [8, 9, 10, 11] and all(abs(a / b - 1) < 1e-9 for k in ("V", "X") for a, b in zip(ch[k], s6[3][k]))   # S^z=1 data agree with Fig. 6(a)
 add("IV.G control V L=8", 1.7e-2, ct["V"][0]); add("IV.G control X L=8", 2.9e-2, ct["X"][0], 0.03); add("IV.G control V L=11", 9.7e-3, ct["V"][iL]); add("IV.G control X L=11", 1.2e-2, ct["X"][iL])
-add("IV.G control V factor", 1.7, ct["V"][0] / ct["V"][iL], 0.03); add("IV.G control X factor", 2.5, ct["X"][0] / ct["X"][iL]); add("IV.G chaotic V factor", 11, ch["V"][0] / ch["V"][3], 0.05); add("IV.G chaotic X factor", 12, ch["X"][0] / ch["X"][3])
 add("IV.G control dev L=11", 2.4e-2, ct["dev"][iL]); add("IV.G chaotic dev L=11", 6.0e-3, ch["dev"][3])
 assert all(c > h for k in ("V", "X", "dev") for c, h in zip(ct[k], ch[k])) and all(c > h for k in ("V", "X") for c, h in zip(E["control"]["4"][k], E["chaotic_m1"]["4"][k]))
 assert ct["L"] == [8, 9, 10, 11] and all(0.375 <= g < 0.395 for g in E["gap"]["control"]["11"][:4]); gc = [g for L in ("8", "9", "10") for g in E["gap"]["control"][L]]; assert 0.37 <= min(gc) and max(gc) <= 0.43 and round(min(gc), 2) == 0.37 and round(max(gc), 2) == 0.43

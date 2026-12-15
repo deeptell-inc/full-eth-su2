@@ -128,10 +128,11 @@ def sector_sum(K, D):
     w = np.array([D[s] for s in sorted(D)], float)
     return sum(x * K[s] for x, s in zip(w, sorted(D))) / w.sum()
 
-def spread(d, L, cut=0.98):
-    K, D = per_s0(d, L, False); ss = sorted(D); w = []; left = cut * DIM[L]
+def spread(d, L, cut=0.98, prime=False):
+    K, D = per_s0(d, L, prime); ss = sorted(D); w = []; left = cut * DIM[L]
     for s in ss:
         x = min(D[s], max(left, 0)); w.append(x); left -= x
+    assert left <= 1e-6, (L, cut, left)   # the computed sectors must hold the fraction `cut` of the sector
     w = np.array(w); Sm = sum(x * K[s] for x, s in zip(w, ss)) / w.sum()
     return np.sqrt(sum(x * np.abs(K[s] - Sm) ** 2 for x, s in zip(w, ss)) / w.sum()) / abs(sector_sum(K, D)[0])
 
@@ -154,12 +155,15 @@ c = ax[2]; Lv = sorted(BIG); sp = {L: spread(BIG[L], L) for L in Lv}; rows = {}
 for tt, col, mk in zip((0.5, 1.0, 1.5, 2.0), C, "os^v"):
     y = [sp[L][int(np.argmin(abs(BIG[L]["times"] - tt)))] for L in Lv]
     al = -np.polyfit(np.log(Lv), np.log(y), 1)[0]
-    c.loglog(Lv, y, mk + "-", color=col, label=rf"$t={tt:g}$, $\alpha={al:.2f}$"); rows[str(tt)] = {"L": Lv, "spread": y, "alpha": float(al)}
+    c.loglog(Lv, y, mk + "-", color=col, label=rf"$t={tt:g}$, $L^{{-{al:.2f}}}$"); rows[str(tt)] = {"L": Lv, "spread": y, "alpha": float(al)}
 c.set_xticks(Lv); c.set_xticklabels([str(L) for L in Lv]); c.xaxis.set_minor_locator(matplotlib.ticker.NullLocator())
 c.set_yticks([0.02, 0.05, 0.1]); c.set_yticklabels(["0.02", "0.05", "0.1"]); c.yaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
 c.set_xlabel(r"system size $L$"); c.set_ylabel(r"spread over $s_0$"); c.legend(loc="lower left")
 c.text(0.88, 0.92, "(c)", transform=c.transAxes, fontweight="bold")
 NUM["fig3c"] = rows
+NUM["fig3c_cut"] = {"coverage": {str(L): float(sum(per_s0(BIG[L], L, False)[1].values()) / DIM[L]) for L in Lv},
+                    "alpha": {str(c_): [float(-np.polyfit(np.log(Lv), np.log([float(spread(BIG[L], L, cut=c_)[int(np.argmin(abs(BIG[L]["times"] - tt)))]) for L in Lv]), 1)[0]) for tt in (0.5, 1.0, 1.5, 2.0)] for c_ in (0.95, 0.96, 0.97, 0.98, 0.9848)}}
+NUM["fig3c_rotor_removed"] = {str(tt): [float(spread(BIG[L], L, prime=True)[int(np.argmin(abs(BIG[L]["times"] - tt)))]) for L in Lv] for tt in (0.5, 1.0, 1.5, 2.0)}  # same spread for H - kappa S^2
 fig.tight_layout(pad=0.3, w_pad=1.0); fig.savefig("figures/fig3.pdf"); plt.close(fig)
 
 # ---------------- Fig. 4: crossing-channel product part ----------------

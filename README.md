@@ -44,9 +44,12 @@ the qualitative statements), and compares `numbers.json` with `paper/reference_n
 
 `make validate` runs
 
-- `kin.py`: equal-time group theory (multiplet weights against exact counts, sector average of the local spin);
+- `kin.py`: equal-time group theory (multiplet weights against exact counts, sector average of the local spin, closed-form
+  1/L coefficients for on-site spins 1/2 to 3/2, the closed form of the product part of xzxz, corrections at typical spin);
 - `mixed.py`: recoupling weights for mixed-component strings against a direct calculation at L = 10 (chain and ladder);
 - `check_spin1.py`: the same at L = 6 for the spin-1 chain and its control;
+- `order_n.py`: the sixth-order operator-valued cumulant against the sum over coincidence patterns, and the free limit at orders 4 and 6;
+- `u1_check.py`: the product part of xyxy in an XXZ chain that conserves only the total S^z (L = 10, 12, 14);
 - the self-checks of `eth_su2_pilot.py` and `eth_su2_k4.py` (quadruple sums at L = 8, Clebsch-Gordan ratios).
 
 Recomputing all of `data/` takes several hours and up to about 40 GB of memory; the command for each file and
@@ -63,6 +66,8 @@ the measured run times are listed in [DATA.md](DATA.md).
 | `eth_su2_k4_s0.py` | all spins including paths through s = 0 |
 | `mixed.py` | recoupling weights for mixed-component strings; direct calculation in the full space |
 | `kin.py` | equal-time group theory for on-site spin sigma |
+| `order_n.py` | checks behind the statements at arbitrary order |
+| `u1_check.py` | U(1) control for the residual in the product part |
 | `spin1.py`, `check_spin1.py` | spin-1 chain and its integrable control; validation at L = 6 |
 | `detrend_order.py` | sensitivity of the detrended covariance to the order of the polynomial removed |
 | `moments.py` | spectral weights and mean energy change of the transitions between spin sectors |

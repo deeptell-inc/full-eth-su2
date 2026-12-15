@@ -20,6 +20,8 @@ validate:
 	MODEL=xladder $(PYTHON) mixed.py
 	$(PYTHON) check_spin1.py
 	SPIN1=tb $(PYTHON) check_spin1.py
+	$(PYTHON) order_n.py
+	$(PYTHON) u1_check.py
 	cd $(TMP) && $(PYTHON) ../eth_su2_pilot.py 8 && $(PYTHON) ../eth_su2_k4.py 10 1 8 3
 
 # Tier 3a (minutes): recompute the smallest result file of each family and compare it with the shipped one.
